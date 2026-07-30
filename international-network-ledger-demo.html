@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CRM · 国际网络服务台账（Demo）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+    background: #f3f5f9;
+    color: #1f2937;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ========== 顶部导航 ========== */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .logo {
+    font-weight: 800;
+    color: #1d4ed8;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    margin-right: 32px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .logo .dot { color: #2563eb; }
+  .nav { display: flex; align-items: center; gap: 4px; flex: 1; }
+  .nav-item {
+    padding: 8px 16px;
+    color: #4b5563;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .nav-item:hover { background: #f3f4f6; color: #1d4ed8; }
+  .nav-item.active {
+    color: #1d4ed8;
+    background: #eff6ff;
+    font-weight: 600;
+    position: relative;
+  }
+  .nav-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: -19px;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    background: #2563eb;
+    border-radius: 2px 2px 0 0;
+  }
+  .nav-item .new-tag {
+    display: inline-block;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 8px;
+    margin-left: 4px;
+    font-weight: 500;
+    vertical-align: top;
+  }
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #374151;
+    font-size: 13px;
+  }
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ========== 主体容器 ========== */
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px;
+  }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .page-title .badge-new {
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .page-desc {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .header-actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-default { background: #fff; color: #374151; border-color: #d1d5db; }
+  .btn-default:hover { border-color: #2563eb; color: #2563eb; }
+  .btn-danger-text { color: #ef4444; background: none; border: none; padding: 4px 6px; }
+  .btn-link { color: #2563eb; background: none; border: none; padding: 4px 6px; font-size: 13px; }
+
+  /* ========== 功能说明卡片（对应第二张图） ========== */
+  .intro-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .intro-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, #fafbff, #fff);
+  }
+  .intro-title { font-size: 15px; font-weight: 600; color: #111827; }
+  .intro-title .icon { color: #2563eb; margin-right: 6px; }
+  .intro-table { width: 100%; border-collapse: collapse; }
+  .intro-table th, .intro-table td {
+    padding: 12px 20px;
+    text-align: left;
+    border-bottom: 1px solid #f1f3f7;
+    font-size: 13.5px;
+  }
+  .intro-table th {
+    background: #3b5bdb;
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .intro-table th:first-child { width: 140px; }
+  .intro-table tbody tr:last-child td { border-bottom: none; }
+  .intro-table tbody tr:hover { background: #fafbff; }
+  .intro-table .category {
+    font-weight: 600;
+    color: #1f2937;
+    background: #f9fafb;
+  }
+  .intro-table .content { color: #4b5563; line-height: 1.7; }
+  .intro-table .content em {
+    font-style: normal;
+    color: #b45309;
+    background: #fef3c7;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12.5px;
+  }
+
+  /* ========== 指标卡 ========== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.08); border-color: #c7d2fe; }
+  .stat-card.active { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+  .stat-label { color: #6b7280; font-size: 13px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .stat-value { font-size: 26px; font-weight: 700; color: #111827; }
+  .stat-value .unit { font-size: 13px; color: #9ca3af; font-weight: 400; margin-left: 4px; }
+  .stat-extra { font-size: 12px; color: #6b7280; margin-top: 4px; }
+  .stat-extra .warn { color: #ef4444; font-weight: 600; }
+  .stat-card .accent {
+    position: absolute;
+    top: 0; right: 0;
+    width: 4px; height: 100%;
+    background: #2563eb;
+  }
+  .stat-card.accent-orange .accent { background: #f59e0b; }
+  .stat-card.accent-red .accent { background: #ef4444; }
+  .stat-card.accent-green .accent { background: #10b981; }
+  .stat-card.accent-purple .accent { background: #8b5cf6; }
+
+  /* ========== Tab ========== */
+  .tab-bar {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    padding: 0 16px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .tab {
+    padding: 14px 20px;
+    cursor: pointer;
+    color: #4b5563;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab:hover { color: #2563eb; }
+  .tab.active { color: #2563eb; font-weight: 600; border-bottom-color: #2563eb; }
+  .tab .count {
+    background: #f3f4f6;
+    color: #6b7280;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tab.active .count { background: #dbeafe; color: #1d4ed8; }
+  .tab .alert-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #ef4444;
+    display: inline-block;
+  }
+
+  /* ========== 筛选区 ========== */
+  .filter-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .filter-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .filter-row:last-child { margin-bottom: 0; }
+  .form-item { display: flex; flex-direction: column; gap: 4px; }
+  .form-label { color: #6b7280; font-size: 12.5px; }
+  .form-input, .form-select {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: #1f2937;
+    background: #fff;
+    outline: none;
+    transition: border 0.15s;
+  }
+  .form-input:focus, .form-select:focus { border-color: #2563eb; }
+  .filter-actions { display: flex; gap: 8px; align-items: flex-end; }
+
+  /* ========== 数据表 ========== */
+  .data-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .data-toolbar {
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f3f7;
+  }
+  .data-toolbar .left { display: flex; gap: 8px; }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th, .data-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #f1f3f7;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: #fafbfc;
+    color: #374151;
+    font-weight: 600;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .data-table tbody tr:hover { background: #fafbff; }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table .col-action { text-align: right; white-space: nowrap; }
+  .data-table .col-action .btn-link { margin-left: 4px; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag-blue { background: #dbeafe; color: #1d4ed8; }
+  .tag-green { background: #d1fae5; color: #047857; }
+  .tag-orange { background: #fed7aa; color: #c2410c; }
+  .tag-red { background: #fee2e2; color: #b91c1c; }
+  .tag-gray { background: #f3f4f6; color: #4b5563; }
+  .tag-purple { background: #ede9fe; color: #6d28d9; }
+
+  .cell-mono { font-family: "SF Mono", Menlo, Consolas, monospace; color: #4b5563; }
+  .cell-muted { color: #9ca3af; }
+  .cell-strong { font-weight: 600; color: #111827; }
+  .cell-urgent { color: #b91c1c; font-weight: 600; }
+  .cell-warn { color: #c2410c; font-weight: 600; }
+
+  .pager {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #6b7280;
+    border-top: 1px solid #f1f3f7;
+  }
+  .pager .pg-btn {
+    border: 1px solid #d1d5db;
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #4b5563;
+  }
+  .pager .pg-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  /* ========== Tab 内容容器 ========== */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .footer-note {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 12px;
+    padding: 20px 0 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== 顶部导航 ========== -->
+<div class="topbar">
+  <div class="logo">IT<span class="dot">·</span>CRM</div>
+  <div class="nav">
+    <div class="nav-item">单据总览</div>
+    <div class="nav-item">VIP用户</div>
+    <div class="nav-item">用户池</div>
+    <div class="nav-item">三线接口人</div>
+    <div class="nav-item">人员管理</div>
+    <div class="nav-item active">国际网络服务台账<span class="new-tag">NEW</span></div>
+    <div class="nav-item">系统配置 ▾</div>
+  </div>
+  <div class="user-info">
+    <div class="avatar">PF</div>
+    <span>patfootliu ▾</span>
+  </div>
+</div>
+
+<!-- ========== 主体 ========== -->
+<div class="container">
+
+  <!-- 页头 -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">国际网络服务台账 <span class="badge-new">新建模块</span></div>
+      <div class="page-desc">统一管理国际线路、账号、设备、变更与到期续费，避免"突然断线被 VIP 找上门"</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-default">📥 导出</button>
+      <button class="btn btn-default">⚙ 字段配置</button>
+      <button class="btn btn-primary">+ 新增台账</button>
+    </div>
+  </div>
+
+  <!-- 概览指标 -->
+  <div class="stats-row">
+    <div class="stat-card active" onclick="switchTab('line')">
+      <div class="accent"></div>
+      <div class="stat-label">🛰 线路</div>
+      <div class="stat-value">18<span class="unit">条</span></div>
+      <div class="stat-extra">在用 14 / 备用 4</div>
+    </div>
+    <div class="stat-card accent-purple" onclick="switchTab('account')">
+      <div class="accent"></div>
+      <div class="stat-label">👤 账号</div>
+      <div class="stat-value">42<span class="unit">个</span></div>
+      <div class="stat-extra">VIP 12 / 内部 30</div>
+    </div>
+    <div class="stat-card accent-green" onclick="switchTab('device')">
+      <div class="accent"></div>
+      <div class="stat-label">📡 设备</div>
+      <div class="stat-value">26<span class="unit">台</span></div>
+      <div class="stat-extra">在线 23 / 离线 3</div>
+    </div>
+    <div class="stat-card accent-orange" onclick="switchTab('change')">
+      <div class="accent"></div>
+      <div class="stat-label">🔁 变更记录</div>
+      <div class="stat-value">57<span class="unit">次</span></div>
+      <div class="stat-extra">本月 7 次</div>
+    </div>
+    <div class="stat-card accent-red" onclick="switchTab('expire')">
+      <div class="accent"></div>
+      <div class="stat-label">⏰ 到期提醒</div>
+      <div class="stat-value">5<span class="unit">项</span></div>
+      <div class="stat-extra"><span class="warn">14 天内 3 项</span></div>
+    </div>
+  </div>
+
+  <!-- ========== Tab + 数据 ========== -->
+  <div class="tab-bar">
+    <div class="tab active" data-tab="line" onclick="switchTab('line')">🛰 线路 <span class="count">18</span></div>
+    <div class="tab" data-tab="account" onclick="switchTab('account')">👤 账号 <span class="count">42</span></div>
+    <div class="tab" data-tab="device" onclick="switchTab('device')">📡 设备 <span class="count">26</span></div>
+    <div class="tab" data-tab="change" onclick="switchTab('change')">🔁 变更记录 <span class="count">57</span></div>
+    <div class="tab" data-tab="expire" onclick="switchTab('expire')">⏰ 到期管理 <span class="count"><span class="alert-dot"></span> 5</span></div>
+  </div>
+
+  <!-- ===== 线路 ===== -->
+  <div class="tab-panel active" data-panel="line">
+    <div class="filter-card">
+      <div class="filter-row">
+        <div class="form-item">
+          <label class="form-label">线路名称 / 供应商</label>
+          <input class="form-input" placeholder="请输入线路或供应商" value="">
+        </div>
+        <div class="form-item">
+          <label class="form-label">分组归属</label>
+          <select class="form-select"><option>全部</option><option>高管专线</option><option>研发办公</option><option>海外业务</option></select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">状态</label>
+          <select class="form-select"><option>全部</option><option>在用</option><option>备用</option><option>已停用</option></select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">到期日期</label>
+          <input class="form-input" type="text" placeholder="2026-07-30 至 2027-07-30" value="">
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="form-item">
+          <label class="form-label">实测评分</label>
+          <select class="form-select"><option>全部</option><option>≥ 4.5</option><option>≥ 4.0</option><option>&lt; 4.0</option></select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">月费用区间</label>
+          <input class="form-input" placeholder="¥ 0 - ¥ 10000" value="">
+        </div>
+        <div class="form-item" style="grid-column: span 2; align-items:flex-end;">
+          <div class="filter-actions" style="width:100%; justify-content:flex-end;">
+            <button class="btn btn-default">重置</button>
+            <button class="btn btn-primary">查询</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-toolbar">
+        <div class="left">
+          <button class="btn btn-primary">+ 新增线路</button>
+          <button class="btn btn-default">批量导入</button>
+        </div>
+        <div style="color:#6b7280; font-size:12.5px;">共 18 条 · 已选 0 条</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>线路名称</th>
+            <th>供应商 / 套餐</th>
+            <th>分组归属</th>
+            <th>节点数</th>
+            <th>实测评分</th>
+            <th>月费用</th>
+            <th>到期日</th>
+            <th>状态</th>
+            <th class="col-action">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-strong">SG-Premium-A</td>
+            <td>ExpressRoute · 1Gbps</td>
+            <td><span class="tag tag-purple">高管专线</span></td>
+            <td>12</td>
+            <td>4.9 ⭐</td>
+            <td>¥ 8,500</td>
+            <td>2026-09-15</td>
+            <td><span class="tag tag-green">在用</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">编辑</button><button class="btn-danger-text">删除</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">JP-Tokyo-Office</td>
+            <td>NTT Communications · 500M</td>
+            <td><span class="tag tag-blue">研发办公</span></td>
+            <td>8</td>
+            <td>4.7 ⭐</td>
+            <td>¥ 4,200</td>
+            <td>2026-08-12</td>
+            <td><span class="tag tag-green">在用</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">编辑</button><button class="btn-danger-text">删除</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">US-West-Backup</td>
+            <td>AWS Direct Connect · 1G</td>
+            <td><span class="tag tag-orange">海外业务</span></td>
+            <td>6</td>
+            <td>4.5 ⭐</td>
+            <td>¥ 6,800</td>
+            <td>2026-08-25</td>
+            <td><span class="tag tag-orange">备用</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">编辑</button><button class="btn-danger-text">删除</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">HK-Equinix</td>
+            <td>PCCW · 200M</td>
+            <td><span class="tag tag-blue">研发办公</span></td>
+            <td>4</td>
+            <td>4.3 ⭐</td>
+            <td>¥ 1,800</td>
+            <td>2026-11-30</td>
+            <td><span class="tag tag-green">在用</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">编辑</button><button class="btn-danger-text">删除</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">EU-Frankfurt</td>
+            <td>Deutsche Telekom · 500M</td>
+            <td><span class="tag tag-orange">海外业务</span></td>
+            <td>5</td>
+            <td>4.1 ⭐</td>
+            <td>¥ 3,600</td>
+            <td>2026-12-10</td>
+            <td><span class="tag tag-green">在用</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">编辑</button><button class="btn-danger-text">删除</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">SG-Backup-B</td>
+            <td>SingTel · 1G</td>
+            <td><span class="tag tag-purple">高管专线</span></td>
+            <td>10</td>
+            <td>4.8 ⭐</td>
+            <td>¥ 7,200</td>
+            <td>2026-10-05</td>
+            <td><span class="tag tag-orange">备用</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">编辑</button><button class="btn-danger-text">删除</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pager">
+        <span>共 18 条</span>
+        <button class="pg-btn">‹</button>
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <button class="pg-btn">›</button>
+        <select class="form-select" style="padding:3px 6px; font-size:12px;"><option>20 条/页</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 账号 ===== -->
+  <div class="tab-panel" data-panel="account">
+    <div class="filter-card">
+      <div class="filter-row">
+        <div class="form-item">
+          <label class="form-label">VIP 姓名 / 部门</label>
+          <input class="form-input" placeholder="请输入姓名或部门">
+        </div>
+        <div class="form-item">
+          <label class="form-label">服务等级</label>
+          <select class="form-select"><option>全部</option><option>S - 钻石</option><option>A - 金牌</option><option>B - 银牌</option></select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">客户端类型</label>
+          <select class="form-select"><option>全部</option><option>iOS</option><option>macOS</option><option>Windows</option><option>路由器</option></select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">到期日期</label>
+          <input class="form-input" placeholder="2026-07-30 至 2027-07-30">
+        </div>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-toolbar">
+        <div class="left">
+          <button class="btn btn-primary">+ 新增账号</button>
+          <button class="btn btn-default">导出（脱敏）</button>
+        </div>
+        <div style="font-size:12.5px; color:#b45309;">🔒 账号密码已加密存储，仅 S 级管理员可解密查看</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>VIP 姓名</th>
+            <th>部门</th>
+            <th>服务等级</th>
+            <th>绑定订阅</th>
+            <th>客户端</th>
+            <th>开通日</th>
+            <th>到期日</th>
+            <th class="col-action">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-strong">李若凡</td>
+            <td>总裁办</td>
+            <td><span class="tag tag-purple">S 钻石</span></td>
+            <td>SG-Premium-A · 全局</td>
+            <td>iOS / macOS</td>
+            <td>2025-09-15</td>
+            <td class="cell-warn">2026-08-12</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">续费</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">罗嘉</td>
+            <td>战略发展部</td>
+            <td><span class="tag tag-purple">S 钻石</span></td>
+            <td>SG-Premium-A · 全局</td>
+            <td>iOS</td>
+            <td>2025-10-20</td>
+            <td class="cell-warn">2026-08-28</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">续费</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">张渝</td>
+            <td>海外业务部</td>
+            <td><span class="tag tag-orange">A 金牌</span></td>
+            <td>EU-Frankfurt · 部分</td>
+            <td>macOS / 路由器</td>
+            <td>2025-11-05</td>
+            <td>2026-11-05</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">续费</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">杨翊</td>
+            <td>产品研发</td>
+            <td><span class="tag tag-orange">A 金牌</span></td>
+            <td>JP-Tokyo-Office</td>
+            <td>Windows</td>
+            <td>2026-01-12</td>
+            <td>2027-01-12</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">续费</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">马永武</td>
+            <td>海外业务部</td>
+            <td><span class="tag tag-orange">A 金牌</span></td>
+            <td>US-West-Backup</td>
+            <td>iOS</td>
+            <td>2026-02-01</td>
+            <td>2027-02-01</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">续费</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">李倩</td>
+            <td>海外业务部</td>
+            <td><span class="tag tag-blue">B 银牌</span></td>
+            <td>HK-Equinix</td>
+            <td>iOS</td>
+            <td>2026-03-10</td>
+            <td>2027-03-10</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">续费</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pager">
+        <span>共 42 个</span>
+        <button class="pg-btn">‹</button>
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <button class="pg-btn">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 设备 ===== -->
+  <div class="tab-panel" data-panel="device">
+    <div class="filter-card">
+      <div class="filter-row">
+        <div class="form-item">
+          <label class="form-label">设备 SN / 型号</label>
+          <input class="form-input" placeholder="SN 或型号关键字">
+        </div>
+        <div class="form-item">
+          <label class="form-label">使用人</label>
+          <input class="form-input" placeholder="姓名">
+        </div>
+        <div class="form-item">
+          <label class="form-label">在线状态</label>
+          <select class="form-select"><option>全部</option><option>在线</option><option>离线</option></select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">最近远程更新</label>
+          <input class="form-input" placeholder="2026-07-30 至 2026-08-30">
+        </div>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-toolbar">
+        <div class="left">
+          <button class="btn btn-primary">+ 新增设备</button>
+          <button class="btn btn-default">批量远程巡检</button>
+        </div>
+        <div style="color:#6b7280; font-size:12.5px;">共 26 台 · 在线 23 / 离线 3</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>设备 SN</th>
+            <th>型号</th>
+            <th>使用人</th>
+            <th>绑定线路</th>
+            <th>配置版本</th>
+            <th>最近远程更新</th>
+            <th>状态</th>
+            <th class="col-action">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-mono">RT-AX89X-001A</td>
+            <td>ASUS RT-AX89X</td>
+            <td>李若凡</td>
+            <td>SG-Premium-A</td>
+            <td>v2.4.1-20260715</td>
+            <td>2026-07-29 18:22</td>
+            <td><span class="tag tag-green">在线</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">远程</button><button class="btn-link">日志</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">ER-X-0023</td>
+            <td>Ubiquiti EdgeRouter X</td>
+            <td>张渝</td>
+            <td>EU-Frankfurt</td>
+            <td>v1.10.11-stable</td>
+            <td>2026-07-30 02:11</td>
+            <td><span class="tag tag-green">在线</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">远程</button><button class="btn-link">日志</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">RT-AX89X-001B</td>
+            <td>ASUS RT-AX89X</td>
+            <td>罗嘉</td>
+            <td>SG-Premium-A</td>
+            <td>v2.4.1-20260715</td>
+            <td>2026-07-28 09:45</td>
+            <td><span class="tag tag-green">在线</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">远程</button><button class="btn-link">日志</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">MX-204-0007</td>
+            <td>Cisco Meraki MX204</td>
+            <td>杨翊</td>
+            <td>JP-Tokyo-Office</td>
+            <td>firmware-18.2.3</td>
+            <td>2026-07-30 11:08</td>
+            <td><span class="tag tag-green">在线</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">远程</button><button class="btn-link">日志</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">GL-MT-1300</td>
+            <td>GL.iNet MT-1300</td>
+            <td>马永武</td>
+            <td>US-West-Backup</td>
+            <td>v3.215-0501</td>
+            <td>2026-07-25 22:40</td>
+            <td><span class="tag tag-red">离线</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">远程</button><button class="btn-link">日志</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">RT-AX89X-0099</td>
+            <td>ASUS RT-AX89X</td>
+            <td>李倩</td>
+            <td>HK-Equinix</td>
+            <td>v2.4.0-20260601</td>
+            <td>2026-07-20 14:05</td>
+            <td><span class="tag tag-green">在线</span></td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">远程</button><button class="btn-link">日志</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pager">
+        <span>共 26 台</span>
+        <button class="pg-btn">‹</button>
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 变更记录 ===== -->
+  <div class="tab-panel" data-panel="change">
+    <div class="filter-card">
+      <div class="filter-row">
+        <div class="form-item">
+          <label class="form-label">变更类型</label>
+          <select class="form-select"><option>全部</option><option>线路切换</option><option>节点调整</option><option>供应商轮换</option><option>设备更换</option></select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">关联线路 / 账号</label>
+          <input class="form-input" placeholder="线路名或 VIP 姓名">
+        </div>
+        <div class="form-item">
+          <label class="form-label">执行人</label>
+          <input class="form-input" placeholder="操作人">
+        </div>
+        <div class="form-item">
+          <label class="form-label">变更时间</label>
+          <input class="form-input" placeholder="2026-07-30 至 2026-08-30">
+        </div>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-toolbar">
+        <div class="left">
+          <button class="btn btn-primary">+ 登记变更</button>
+        </div>
+        <div style="color:#6b7280; font-size:12.5px;">共 57 条 · 便于故障回溯</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>变更单号</th>
+            <th>变更类型</th>
+            <th>关联对象</th>
+            <th>变更前 → 变更后</th>
+            <th>变更原因</th>
+            <th>执行人</th>
+            <th>变更时间</th>
+            <th class="col-action">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-mono">CHG-2026-0712</td>
+            <td><span class="tag tag-blue">线路切换</span></td>
+            <td>李若凡 / SG-Premium-A</td>
+            <td>主节点 Node-3 → Node-7</td>
+            <td>主节点延迟升高，临时切换</td>
+            <td>ricklezhong</td>
+            <td>2026-07-29 21:14</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">回滚</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">CHG-2026-0711</td>
+            <td><span class="tag tag-orange">供应商轮换</span></td>
+            <td>EU-Frankfurt</td>
+            <td>DT-500M → DT-1G</td>
+            <td>Q3 业务扩张，升配 1G</td>
+            <td>eballchen</td>
+            <td>2026-07-28 10:30</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">回滚</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">CHG-2026-0710</td>
+            <td><span class="tag tag-blue">节点调整</span></td>
+            <td>JP-Tokyo-Office</td>
+            <td>移除 nrt-2 / 新增 nrt-5</td>
+            <td>nrt-2 不稳定，替换为 nrt-5</td>
+            <td>v_dfcao</td>
+            <td>2026-07-25 16:08</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">回滚</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">CHG-2026-0709</td>
+            <td><span class="tag tag-purple">设备更换</span></td>
+            <td>马永武 / GL-MT-1300</td>
+            <td>旧设备 → 新设备</td>
+            <td>原设备频繁掉线，更换硬件</td>
+            <td>ricklezhong</td>
+            <td>2026-07-22 09:00</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">回滚</button></td>
+          </tr>
+          <tr>
+            <td class="cell-mono">CHG-2026-0708</td>
+            <td><span class="tag tag-blue">线路切换</span></td>
+            <td>US-West-Backup</td>
+            <td>主用 → 备用</td>
+            <td>主线路紧急维护，启用备用</td>
+            <td>v_zyunluo</td>
+            <td>2026-07-20 03:42</td>
+            <td class="col-action"><button class="btn-link">详情</button><button class="btn-link">回滚</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pager">
+        <span>共 57 条</span>
+        <button class="pg-btn">‹</button>
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <button class="pg-btn">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 到期管理 ===== -->
+  <div class="tab-panel" data-panel="expire">
+    <div class="filter-card" style="background:#fffbeb; border-color:#fde68a;">
+      <div style="display:flex; align-items:center; gap:12px; color:#b45309; font-size:13px;">
+        <span style="font-size:18px;">⏰</span>
+        <span><b>到期前 14 天自动提醒</b> — 提醒规则：到期前 14 / 7 / 3 / 1 天分别推送邮件 + 企微通知，负责人为「订阅归属人 + 三线接口人」</span>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-toolbar">
+        <div class="left">
+          <button class="btn btn-primary">📤 全部通知负责人</button>
+        </div>
+        <div style="color:#6b7280; font-size:12.5px;">14 天内需关注：<b style="color:#b91c1c;">3 项</b> · 已过期：0</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>订阅 / 资源</th>
+            <th>归属</th>
+            <th>到期日</th>
+            <th>剩余天数</th>
+            <th>负责人</th>
+            <th>三线接口人</th>
+            <th>提醒状态</th>
+            <th class="col-action">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fef2f2;">
+            <td class="cell-strong">JP-Tokyo-Office</td>
+            <td><span class="tag tag-blue">研发办公</span></td>
+            <td>2026-08-12</td>
+            <td class="cell-urgent">13 天</td>
+            <td>v_zyunluo</td>
+            <td>ricklezhong</td>
+            <td><span class="tag tag-red">14 天提醒已发</span></td>
+            <td class="col-action"><button class="btn-link">续费</button><button class="btn-link">切换线路</button></td>
+          </tr>
+          <tr style="background:#fef2f2;">
+            <td class="cell-strong">李若凡 · 钻石账号</td>
+            <td><span class="tag tag-purple">高管专线</span></td>
+            <td>2026-08-12</td>
+            <td class="cell-urgent">13 天</td>
+            <td>v_dfcao</td>
+            <td>ricklezhong</td>
+            <td><span class="tag tag-red">14 天提醒已发</span></td>
+            <td class="col-action"><button class="btn-link">续费</button><button class="btn-link">切换线路</button></td>
+          </tr>
+          <tr style="background:#fef2f2;">
+            <td class="cell-strong">罗嘉 · 钻石账号</td>
+            <td><span class="tag tag-purple">高管专线</span></td>
+            <td>2026-08-28</td>
+            <td class="cell-urgent">29 天</td>
+            <td>v_zyunluo</td>
+            <td>ricklezhong</td>
+            <td><span class="tag tag-orange">即将到期</span></td>
+            <td class="col-action"><button class="btn-link">续费</button><button class="btn-link">切换线路</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">US-West-Backup</td>
+            <td><span class="tag tag-orange">海外业务</span></td>
+            <td>2026-08-25</td>
+            <td class="cell-warn">26 天</td>
+            <td>eballchen</td>
+            <td>v_zyunluo</td>
+            <td><span class="tag tag-orange">即将到期</span></td>
+            <td class="col-action"><button class="btn-link">续费</button><button class="btn-link">切换线路</button></td>
+          </tr>
+          <tr>
+            <td class="cell-strong">SG-Premium-A</td>
+            <td><span class="tag tag-purple">高管专线</span></td>
+            <td>2026-09-15</td>
+            <td>47 天</td>
+            <td>v_dfcao</td>
+            <td>ricklezhong</td>
+            <td><span class="tag tag-gray">正常</span></td>
+            <td class="col-action"><button class="btn-link">续费</button><button class="btn-link">切换线路</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pager">
+        <span>共 5 项</span>
+        <button class="pg-btn">‹</button>
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">›</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    IT CRM · 国际网络服务台账 Demo · 仅用于内部汇报展示
+  </div>
+</div>
+
+<script>
+  function switchTab(name) {
+    // tab 切换
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.stat-card').forEach(s => s.classList.remove('active'));
+
+    const tab = document.querySelector(`.tab[data-tab="${name}"]`);
+    const panel = document.querySelector(`.tab-panel[data-panel="${name}"]`);
+    if (tab) tab.classList.add('active');
+    if (panel) panel.classList.add('active');
+
+    // 高亮对应指标卡
+    const order = ['line','account','device','change','expire'];
+    const idx = order.indexOf(name);
+    if (idx >= 0) {
+      const stat = document.querySelectorAll('.stat-card')[idx];
+      if (stat) stat.classList.add('active');
+    }
+  }
+</script>
+
+</body>
+</html>
